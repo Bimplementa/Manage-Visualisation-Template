@@ -349,7 +349,7 @@ class AdvancedLinkControlForm(Form):
         clear_views_btn.Click += self.clear_views_selection
         views_group.Controls.Add(clear_views_btn)
 
-                # Incluir Secciones
+        # Incluir Secciones
         self.include_sections_checkbox = CheckBox()
         self.include_sections_checkbox.Text = "Incluir secciones"
         self.include_sections_checkbox.Location = Point(160, 305)
@@ -439,9 +439,9 @@ class AdvancedLinkControlForm(Form):
         self.filter_exclude_radio.Size = Size(170, 20)
         filter_group.Controls.Add(self.filter_exclude_radio)
         
-        # Grupo de Operaciones
+        # Grupo de Opciones - SIMPLIFICADO (sin ComboBox)
         operation_group = GroupBox()
-        operation_group.Text = "4. Operación"
+        operation_group.Text = "4. Opciones de Control"
         operation_group.Location = Point(580, 390)
         operation_group.Size = Size(550, 100)
         self.views_tab.Controls.Add(operation_group)
@@ -465,21 +465,19 @@ class AdvancedLinkControlForm(Form):
         self.control_both_radio.Size = Size(110, 20)
         operation_group.Controls.Add(self.control_both_radio)
         
-        self.action_combo = ComboBox()
-        self.action_combo.Location = Point(10, 50)
-        self.action_combo.Size = Size(440, 25)
-        self.action_combo.DropDownStyle = ComboBoxStyle.DropDownList
-        self.action_combo.Items.Add("Ocultar")
-        self.action_combo.Items.Add("Mostrar")
-        self.action_combo.Items.Add("Alternar (Toggle)")
-        self.action_combo.SelectedIndex = 0
-        operation_group.Controls.Add(self.action_combo)
-        
         self.isolate_checkbox = CheckBox()
-        self.isolate_checkbox.Text = "Aislar"
-        self.isolate_checkbox.Location = Point(470, 52)
-        self.isolate_checkbox.Size = Size(70, 20)
+        self.isolate_checkbox.Text = "Aislar (ocultar todos los demás)"
+        self.isolate_checkbox.Location = Point(10, 50)
+        self.isolate_checkbox.Size = Size(250, 20)
         operation_group.Controls.Add(self.isolate_checkbox)
+        
+        # Información de comportamiento
+        info_label = Label()
+        info_label.Text = "ℹ Los vínculos seleccionados se MOSTRARÁN, los no seleccionados se OCULTARÁN"
+        info_label.Location = Point(10, 75)
+        info_label.Size = Size(530, 20)
+        info_label.ForeColor = Color.FromArgb(70, 130, 180)
+        operation_group.Controls.Add(info_label)
         
         # Herramientas rápidas
         quick_group = GroupBox()
@@ -510,13 +508,12 @@ class AdvancedLinkControlForm(Form):
         quick_group.Controls.Add(analyze_btn)
 
         # 6. Resultado del Analisis (panel)
-
         analysis_group = GroupBox()
         analysis_group.Text = "6. Resultado del Analisis"
-        analysis_group.Location = Point(15, 615)          # tus coords actuales
-        analysis_group.Size = Size(1115, 535)             # tu tamaño actual
+        analysis_group.Location = Point(15, 615)
+        analysis_group.Size = Size(1115, 535)
         self.views_tab.Controls.Add(analysis_group)
-        # --- reemplaza TextBox() por RichTextBox() ---
+        
         self.analysis_box_views = RichTextBox()
         self.analysis_box_views.Location = Point(10, 20)
         self.analysis_box_views.Size = Size(1090, 500)
@@ -526,7 +523,7 @@ class AdvancedLinkControlForm(Form):
         self.analysis_box_views.DetectUrls = False
         self.analysis_box_views.AcceptsTab = False
         self.analysis_box_views.Font = Font("Consolas", 8.5, FontStyle.Regular)
-        # barras de scroll
+        
         import System
         self.analysis_box_views.ScrollBars = System.Windows.Forms.RichTextBoxScrollBars.Both
 
@@ -621,6 +618,7 @@ class AdvancedLinkControlForm(Form):
         template_options_group.Text = "3. Control de Visibilidad"
         template_options_group.Location = Point(15, 390)
         template_options_group.Size = Size(1115, 200)
+        
         # Botón Analizar (Plantillas)
         analyze_tpl_btn = Button()
         analyze_tpl_btn.Text = "📊 Analizar Visibilidad"
@@ -1226,23 +1224,8 @@ class AdvancedLinkControlForm(Form):
             MessageBox.Show("Selecciona al menos una vista válida",
                           "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             return
-        """
-        output = script.get_output()
-        try:
-            output.close_others()
-        except:
-            pass
-        try:
-            output.show()
-        except:
-            pass
-        try:
-            output.print_md(" ")
-        except:
-            pass
-            """
-        # Fuerza apertura/visibilidad de la consola:
-        # Limpia el panel de resultados (si existe)
+
+        # Limpia el panel de resultados
         try:
             if hasattr(self, "analysis_box_views") and self.analysis_box_views:
                 self.analysis_box_views.Clear()
@@ -1251,15 +1234,6 @@ class AdvancedLinkControlForm(Form):
 
         # ===== Helpers de salida con color =====
         def _append_text(text, color=None, bold=False, newline=True):
-            # Consola
-            """try:
-                if newline:
-                    print(text)
-                else:
-                    import sys
-                    sys.stdout.write(text); sys.stdout.flush()
-            except:
-                pass"""
             # Panel (RichTextBox)
             try:
                 rtb = self.analysis_box_views
@@ -1497,8 +1471,6 @@ class AdvancedLinkControlForm(Form):
         self.status_label.Text = "Vistas: {0} ok, {1} fallidas | {2} con plantilla omitidas".format(successful, failed, skipped)
 
         if close_after:
-            # Si tu show_results abre consola, puedes comentar la siguiente línea para evitarlo:
-            # self.show_results(successful, failed, mode, "aplicar", "vistas")
             self.DialogResult = DialogResult.OK
             self.Close()
         else:
@@ -1552,29 +1524,8 @@ class AdvancedLinkControlForm(Form):
             self.DialogResult = DialogResult.OK
             self.Close()
     
-    def show_results(self, successful, failed, mode, action, target_type):
-        """Mostrar resultados para vistas"""
-        #output = script.get_output()
-        #output.close_others()
-        
-        print("="*70)
-        print("RESULTADOS DE OPERACIÓN EN " + target_type.upper())
-        print("="*70)
-        print("Modo: {0} | Acción: {1}".format(mode.upper(), action.upper()))
-        print("Operaciones exitosas: {0}".format(successful))
-        print("Operaciones fallidas: {0}".format(failed))
-        print("="*70)
-        
-        if successful > 0:
-            print("✅ OPERACIÓN COMPLETADA")
-        else:
-            print("⚠ NO SE REALIZARON CAMBIOS")
-    
     def show_template_results(self, templates, visible_links, successful, failed):
         """Mostrar resultados para plantillas"""
-        #output = script.get_output()
-        #output.close_others()
-        
         print("="*70)
         print("RESULTADOS DE OPERACIÓN EN PLANTILLAS")
         print("="*70)
